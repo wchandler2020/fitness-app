@@ -5,14 +5,15 @@ workouts/urls.py
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
-from .views import NutritionLogViewSet, WorkoutSummaryViewSet, NutritionAnalyzeView
+from .views import NutritionAnalyzeView, NutritionLogViewSet, WorkoutSummaryViewSet
 
 router = DefaultRouter()
 router.register("workouts", WorkoutSummaryViewSet, basename="workout")
 router.register("nutrition", NutritionLogViewSet, basename="nutrition")
 
 urlpatterns = [
-    path("", include(router.urls)),
+    # Must come before the router include, or "analyze" gets swallowed
+    # by the nutrition ViewSet's {pk} detail route.
     path("nutrition/analyze/", NutritionAnalyzeView.as_view(), name="nutrition-analyze"),
     path("", include(router.urls)),
 ]

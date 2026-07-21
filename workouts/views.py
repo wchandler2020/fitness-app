@@ -4,6 +4,7 @@ from rest_framework import permissions, status, viewsets
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework.throttling import UserRateThrottle
 
 from .models import NutritionLog, WorkoutSummary
 from .serializers import NutritionAnalyzeSerializer, NutritionLogSerializer, WorkoutSummarySerializer
@@ -48,6 +49,9 @@ class NutritionLogViewSet(viewsets.ModelViewSet):
 #   from .serializers import NutritionAnalyzeSerializer  (add to your existing serializers import)
 #   from .services import NutritionAnalysisError, analyze_food_photo
 
+class NutritionAnalyzeThrottle(UserRateThrottle):
+    scope = "nutrition_analyze"
+
 
 class NutritionAnalyzeView(APIView):
     """
@@ -58,6 +62,7 @@ class NutritionAnalyzeView(APIView):
 
     permission_classes = [permissions.IsAuthenticated]
     parser_classes = [MultiPartParser, FormParser]
+    throttle_classes = [NutritionAnalyzeThrottle]
 
     def post(self, request):
         input_serializer = NutritionAnalyzeSerializer(data=request.data)
@@ -107,3 +112,6 @@ class NutritionAnalyzeView(APIView):
             logged_at=logged_at,
         )
         return Response(NutritionLogSerializer(nutrition_log).data, status=status.HTTP_201_CREATED)
+
+
+
